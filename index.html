@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>M SORTE - Rifa Premium</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    background:linear-gradient(180deg,#000000,#0a0a0a,#000000);
+    font-family: 'Montserrat', sans-serif;
+    color:#d4af37;
+    text-align:center;
+}
+
+/* HEADER */
+header{
+    padding:30px 20px;
+    border-bottom:1px solid rgba(212,175,55,0.3);
+}
+
+.logo{
+    font-family:'Cinzel', serif;
+    font-size:48px;
+    letter-spacing:3px;
+    text-shadow:0 0 10px rgba(212,175,55,0.6);
+}
+
+.sub{
+    margin-top:10px;
+    font-size:18px;
+    color:#fff;
+}
+
+/* INFO BOX */
+.info-box{
+    margin:20px auto;
+    background:rgba(255,215,0,0.05);
+    border:1px solid rgba(212,175,55,0.3);
+    padding:20px;
+    width:90%;
+    max-width:600px;
+    border-radius:15px;
+    box-shadow:0 0 25px rgba(212,175,55,0.15);
+}
+
+/* PROGRESS */
+.progress-container{
+    width:90%;
+    max-width:600px;
+    margin:20px auto;
+    background:#111;
+    border-radius:20px;
+    overflow:hidden;
+    border:1px solid rgba(212,175,55,0.4);
+}
+
+.progress-bar{
+    height:20px;
+    width:0%;
+    background:linear-gradient(90deg,#b8860b,#ffd700);
+    transition:0.5s;
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:8px;
+    padding:20px;
+    max-width:900px;
+    margin:auto;
+}
+
+.numero{
+    padding:10px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(212,175,55,0.4);
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:600;
+}
+
+.numero:hover{
+    background:#d4af37;
+    color:#000;
+    transform:scale(1.05);
+}
+
+.selecionado{
+    background:linear-gradient(145deg,#b8860b,#ffd700);
+    color:#000;
+}
+
+.vendido{
+    background:#8b0000;
+    color:#fff;
+    cursor:not-allowed;
+}
+
+/* PANEL */
+.painel{
+    margin:30px auto;
+    background:rgba(0,0,0,0.8);
+    padding:25px;
+    width:90%;
+    max-width:600px;
+    border-radius:20px;
+    border:1px solid rgba(212,175,55,0.3);
+    box-shadow:0 0 30px rgba(212,175,55,0.2);
+}
+
+input{
+    padding:12px;
+    width:80%;
+    border-radius:10px;
+    border:none;
+    margin-top:10px;
+    text-align:center;
+    font-size:16px;
+}
+
+button{
+    margin-top:20px;
+    padding:12px 30px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(90deg,#b8860b,#ffd700);
+    color:#000;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 15px #ffd700;
+}
+
+/* WHATSAPP */
+.whatsapp{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:linear-gradient(145deg,#00c853,#009624);
+    color:white;
+    padding:18px;
+    border-radius:50%;
+    font-size:24px;
+    text-decoration:none;
+    box-shadow:0 0 20px rgba(0,255,0,0.6);
+}
+
+footer{
+    margin-top:40px;
+    padding:20px;
+    font-size:14px;
+    color:#777;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">M SORTE</div>
+<div class="sub">RIFA PREMIUM • SUA CHANCE DE GANHAR R$ 600 NO PIX</div>
+</header>
+
+<div class="info-box">
+🎁 Prêmio: <strong>R$ 600,00 via PIX</strong><br>
+📅 Sorteio: <strong>10/04/2026</strong><br>
+💰 Valor: <strong>R$ 2,50 por número</strong>
+</div>
+
+<div class="progress-container">
+<div class="progress-bar" id="barra"></div>
+</div>
+<div id="vendidosInfo"></div>
+
+<div class="grid" id="numeros"></div>
+
+<div class="painel">
+<h3>Seus números selecionados:</h3>
+<div id="lista">Nenhum</div>
+
+<h3>Total: R$ <span id="total">0.00</span></h3>
+
+<input type="text" id="nome" placeholder="Digite seu nome">
+
+<h4>Chave PIX:</h4>
+<div style="background:#111;padding:10px;border-radius:10px;word-break:break-all;">
+42f2cef5-e7ea-4b7a-886e-37eedeb9bf8f
+</div>
+
+<button onclick="gerarMensagem()">Enviar Comprovante</button>
+</div>
+
+<a class="whatsapp" id="whats" target="_blank">💬</a>
+
+<footer>
+© 2026 M SORTE • Todos os direitos reservados
+</footer>
+
+<script>
+
+const valorNumero = 2.50;
+const totalNumeros = 500;
+
+let selecionados = [];
+let vendidos = [];
+
+function criarNumeros(){
+    const container = document.getElementById("numeros");
+    for(let i=1;i<=totalNumeros;i++){
+        const div = document.createElement("div");
+        div.className="numero";
+        div.innerText=i;
+        div.onclick=()=>selecionar(i,div);
+        container.appendChild(div);
+    }
+}
+
+function selecionar(num,el){
+    if(vendidos.includes(num)) return;
+
+    if(selecionados.includes(num)){
+        selecionados = selecionados.filter(n=>n!==num);
+        el.classList.remove("selecionado");
+    }else{
+        selecionados.push(num);
+        el.classList.add("selecionado");
+    }
+
+    atualizar();
+}
+
+function atualizar(){
+    document.getElementById("lista").innerText =
+        selecionados.length ? selecionados.join(", ") : "Nenhum";
+
+    document.getElementById("total").innerText =
+        (selecionados.length * valorNumero).toFixed(2);
+}
+
+function gerarMensagem(){
+    if(selecionados.length===0){
+        alert("Selecione pelo menos um número.");
+        return;
+    }
+
+    const nome = document.getElementById("nome").value;
+    if(!nome){
+        alert("Digite seu nome.");
+        return;
+    }
+
+    const total = (selecionados.length * valorNumero).toFixed(2);
+
+    const mensagem = `Olá, paguei a rifa M SORTE.
+Nome: ${nome}
+Números: ${selecionados.join(", ")}
+Valor pago: R$ ${total}`;
+
+    document.getElementById("whats").href =
+        "https://wa.me/5514981333507?text=" + encodeURIComponent(mensagem);
+
+    window.location.href = document.getElementById("whats").href;
+}
+
+function atualizarBarra(){
+    const perc = (vendidos.length/totalNumeros)*100;
+    document.getElementById("barra").style.width = perc+"%";
+    document.getElementById("vendidosInfo").innerText =
+        vendidos.length+" de "+totalNumeros+" vendidos";
+}
+
+criarNumeros();
+atualizarBarra();
+
+</script>
+
+</body>
+</html>
